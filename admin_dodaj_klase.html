@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="mb-4">Dodawanie Nowej Klasy</h1>
+
+    <div class="card shadow">
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('admin_dodaj_klase') }}">
+                
+                <div class="mb-3">
+                    <label for="nazwa" class="form-label">Nazwa Klasy (np. 1A, 2B)</label>
+                    <input type="text" class="form-control" id="nazwa" name="nazwa" required>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="wychowawca_id" class="form-label">Wychowawca</label>
+                    <select class="form-select" id="wychowawca_id" name="wychowawca_id">
+                        <option value="">-- Wybierz Wychowawcę (opcjonalnie) --</option>
+                        {% for nauczyciel in nauczyciele %} 
+                            <option value="{{ nauczyciel.id }}">{{ nauczyciel.nazwisko }} {{ nauczyciel.imie }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="d-grid gap-2 mt-4">
+                    <button type="submit" class="btn btn-success">Utwórz Klasę</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

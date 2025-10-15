@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="mb-4">Dodawanie Ogłoszenia</h1>
+
+    <div class="card shadow">
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('ogloszenia_dodaj') }}">
+                
+                <div class="mb-3">
+                    <label for="tytul" class="form-label">Tytuł Ogłoszenia</label>
+                    <input type="text" class="form-control" id="tytul" name="tytul" required>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="tresc" class="form-label">Treść Ogłoszenia</label>
+                    <textarea class="form-control" id="tresc" name="tresc" rows="8" required></textarea>
+                </div>
+                
+                <div class="d-grid gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary">Opublikuj Ogłoszenie</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

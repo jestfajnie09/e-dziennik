@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Dodaj Termin{% endblock %}
+
+{% block content %}
+    <h2>Dodaj nowy termin do terminarza</h2>
+    <form method="POST">
+        <div>
+            <label for="tytul">Tytuł/Opis:</label>
+            <input type="text" id="tytul" name="tytul" required>
+        </div>
+        <div>
+            <label for="data">Data:</label>
+            <input type="date" id="data" name="data" required>
+        </div>
+        <div>
+            <label for="klasa_id">Klasa (Opcjonalnie):</label>
+            <select id="klasa_id" name="klasa_id">
+                <option value="None">Wszystkie klasy (Ogólny)</option>
+                {% for klasa in klasy %}
+                    <option value="{{ klasa.id }}">{{ klasa.nazwa }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit">Dodaj Termin</button>
+    </form>
+{% endblock %}

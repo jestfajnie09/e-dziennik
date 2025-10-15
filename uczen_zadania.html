@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="mb-4">Zadania Domowe dla Klasy {{ current_user.klasa_uczniow.nazwa if current_user.klasa_uczniow else 'N/A' }}</h1>
+
+    {% if zadania %}
+        <div class="row">
+        {% for zadanie in zadania %}
+            <div class="col-md-6 mb-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-warning text-dark d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">{{ zadanie.przedmiot }}</h5>
+                        <span class="badge bg-primary text-white">Do: {{ zadanie.data_oddania.strftime('%d-%m-%Y') }}</span>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">{{ zadanie.tresc }}</p>
+                    </div>
+                    <div class="card-footer text-muted">
+                        Wystawił: Nauczyciel ID: {{ zadanie.nauczyciel_id }}
+                        </div>
+                </div>
+            </div>
+        {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info" role="alert">
+            Brak zadań domowych dla Twojej klasy.
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

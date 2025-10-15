@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="mb-4">Dodawanie Frekwencji</h1>
+
+    <div class="card shadow">
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('nauczyciel_dodaj_frekwencje') }}">
+                
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <label for="klasa_id" class="form-label">Wybierz Klasę</label>
+                        <select class="form-select" id="klasa_id_freq" name="klasa_id" required>
+                            <option value="">-- Wybierz klasę --</option>
+                            {% for klasa in klasy_do_wyboru %}
+                                <option value="{{ klasa.id }}">{{ klasa.nazwa }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="przedmiot" class="form-label">Przedmiot</label>
+                        <select class="form-select" id="przedmiot_freq" name="przedmiot" required>
+                            <option value="">-- Wybierz przedmiot --</option>
+                            {% for p in przedmioty_do_formularza %}
+                                <option value="{{ p.nazwa }}">{{ p.nazwa }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="data" class="form-label">Data</label>
+                        <input type="date" class="form-control" id="data" name="data" value="{{ date.today().strftime('%Y-%m-%d') }}" required>
+                    </div>
+                </div>
+
+                <h5 class="mt-4">Lista Uczniów</h5>
+                <div id="lista_uczniow_frekwencja_kontener" class="alert alert-info">
+                    Wybierz klasę, aby załadować listę uczniów.
+                </div>
+                
+                <div class="d-grid gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary" id="submit_frekwencja_btn" disabled>Zapisz Frekwencję</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% block scripts %}
+<script>
+    document.getElementById('klasa_id_freq').addEventListener('change', function() {
+        var klasaId = this.value;
+        var kontener = document.getElementById('lista_uczniow_frekwencja_kontener');
+        var submitBtn = document.getElementById('submit_frekwencja_btn');
+
+        if (klasaId) {
+            kontener.innerHTML = '<div class="text-center py-3">Ładowanie uczniów...</div>';
+            submitBtn.disabled = true;
+
+            // Używamy API, które zwraca listę uczniów
+            fetch(`/api/klasa/${klasaId}/uczniowie`) 
+                .then(response => response.json())
+                .then(uczniowie => {
+                    let html = '';
+                    
+                    if (uczniowie.length > 0) {
+                        html = '<table class="table table-bordered table-sm mb-0"><thead><tr><th>Uczeń</th><th>Status</th></tr></thead><tbody>';
+                        uczniowie.forEach(uczen => {
+                            html += `
+                                <tr>
+                                    <td>${uczen.nazwisko} ${uczen.imie}</td>
+                                    <td>
+                                        <select class="form-select form-select-sm" name="status_${uczen.id}" required>
+                                            <option value="Obecny">Obecny</option>
+                                            <option value="Nieobecny nieusprawiedliwiony">Nieobecny n.u.</option>
+                                            <option value="Nieobecny usprawiedliwiony">Nieobecny u.</option>
+                                            <option value="Spóźnienie">Spóźnienie</option>
+                                            <option value="Zwolnienie">Zwolnienie</option>
+                                        </select>
+                                    </td>
+                                </tr>
+                            `;
+                        });
+                        html += '</tbody></table>';
+                        submitBtn.disabled = false;
+                    } else {
+                        html = '<div class="alert alert-warning">Brak uczniów w tej klasie.</div>';
+                        submitBtn.disabled = true;
+                    }
+                    kontener.innerHTML = html;
+                })
+                .catch(error => {
+                    console.error('Błąd ładowania uczniów:', error);
+                    kontener.innerHTML = '<div class="alert alert-danger">Błąd ładowania listy uczniów.</div>';
+                    submitBtn.disabled = true;
+                });
+        } else {
+             kontener.innerHTML = '<div class="alert alert-info">Wybierz klasę, aby załadować listę uczniów.</div>';
+             submitBtn.disabled = true;
+        }
+    });
+</script>
+{% endblock %}

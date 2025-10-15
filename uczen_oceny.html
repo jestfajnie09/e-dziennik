@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="mb-4">Twoje Oceny</h1>
+    
+    {% if oceny %}
+        {% set grouped_oceny = oceny | groupby('przedmiot_ocena.nazwa') %}
+
+        {% for przedmiot, lista_ocen in grouped_oceny %}
+            <div class="card mb-3 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">{{ przedmiot }}</h5>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-striped table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col">Ocena</th>
+                                <th scope="col">Kategoria</th>
+                                <th scope="col">Data Wystawienia</th>
+                                <th scope="col">Nauczyciel</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ocena in lista_ocen %}
+                                <tr>
+                                    {% if ocena.wartosc in ['6', '5', '5+', '4', '4+'] %}
+                                        <td class="fw-bold text-success">{{ ocena.wartosc }}</td>
+                                    {% elif ocena.wartosc in ['1', '1-', '2', '2-'] %}
+                                        <td class="fw-bold text-danger">{{ ocena.wartosc }}</td>
+                                    {% else %}
+                                        <td class="fw-bold">{{ ocena.wartosc }}</td>
+                                    {% endif %}
+                                    
+                                    <td>{{ ocena.kategoria or 'Brak' }}</td>
+                                    <td>{{ ocena.data_wystawienia.strftime('%d-%m-%Y') }}</td>
+                                    <td>{{ ocena.nauczyciel_oceniajacy.get_full_name() }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="alert alert-warning" role="alert">
+            Nie masz jeszcze wystawionych żadnych ocen.
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="mb-4">Dodawanie Uwagi Uczniowi</h1>
+
+    <div class="card shadow">
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('nauczyciel_dodaj_uwage') }}">
+                
+                <div class="mb-3">
+                    <label for="uczen_id" class="form-label">Wybierz Ucznia</label>
+                    <select class="form-select" id="uczen_id" name="uczen_id" required>
+                        <option value="">-- Wybierz ucznia --</option>
+                        {% for uczen in uczniowie_do_wyboru %}
+                            <option value="{{ uczen.id }}">{{ uczen.nazwisko }} {{ uczen.imie }} ({{ uczen.klasa_uczniow.nazwa if uczen.klasa_uczniow else 'Brak klasy' }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="typ" class="form-label">Typ Uwagi</label>
+                    <select class="form-select" id="typ" name="typ" required>
+                        <option value="Negatywna">Negatywna</option>
+                        <option value="Pozytywna">Pozytywna</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="tresc" class="form-label">Treść Uwagi</label>
+                    <textarea class="form-control" id="tresc" name="tresc" rows="4" required></textarea>
+                </div>
+                
+                <div class="d-grid gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary">Dodaj Uwagę</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Dodaj Użytkownika{% endblock %}
+
+{% block content %}
+    <h2>Dodaj Nowego Użytkownika</h2>
+    <form method="POST">
+        <div><label for="imie">Imię:</label><input type="text" id="imie" name="imie" required></div>
+        <div><label for="nazwisko">Nazwisko:</label><input type="text" id="nazwisko" name="nazwisko" required></div>
+        <div><label for="login">Login:</label><input type="text" id="login" name="login" required></div>
+        <div><label for="haslo">Hasło:</label><input type="password" id="haslo" name="haslo" required></div>
+        <div>
+            <label for="rola">Rola:</label>
+            <select id="rola" name="rola" required>
+                <option value="uczen">Uczeń</option>
+                <option value="nauczyciel">Nauczyciel</option>
+                <option value="admin">Administrator</option>
+            </select>
+        </div>
+        <div>
+            <label for="klasa_id">Klasa (tylko dla Ucznia):</label>
+            <select id="klasa_id" name="klasa_id">
+                <option value="None">-- Wybierz klasę --</option>
+                {% for klasa in klasy %}
+                    <option value="{{ klasa.id }}">{{ klasa.nazwa }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit">Dodaj Użytkownika</button>
+    </form>
+{% endblock %}

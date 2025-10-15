@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}E-Dziennik Szkolny{% endblock %}</title>
+    
+    <style>
+        /* Modern Reset and Base Styles */
+        body { 
+            font-family: 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
+            margin: 0; 
+            padding-bottom: 60px; /* Przestrzeń dla stopki fixed */
+            background-color: #f4f7f9;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        /* Header and Navigation (Flexbox Layout) */
+        header {
+            background-color: #171b34; /* Ciemny, elegancki granat */
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        header h1 {
+            margin: 0;
+            font-size: 1.6em;
+            font-weight: 600;
+        }
+        nav a { 
+            color: #b0c4de; /* Jasnoniebieski dla kontrastu */
+            text-decoration: none;
+            margin-left: 25px; 
+            padding: 8px 12px;
+            border-radius: 6px;
+            transition: background-color 0.3s, color 0.3s;
+            font-size: 0.95em;
+            font-weight: 500;
+        }
+        nav a:hover {
+            background-color: #2e355c;
+            color: white;
+        }
+        
+        /* Main Content Area */
+        main {
+            padding: 30px 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Footer */
+        footer {
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            text-align: center;
+            padding: 15px 0;
+            font-size: 0.85em;
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            box-shadow: 0 -1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Flash Messages */
+        .flashes {
+            padding: 20px 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .flash { 
+            padding: 15px; 
+            margin-bottom: 15px; 
+            border-radius: 8px; 
+            font-weight: 600;
+            border-left: 5px solid;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+        .success { 
+            background-color: #e6ffed; 
+            color: #1a7a3b; 
+            border-color: #1a7a3b; 
+        }
+        .danger { 
+            background-color: #ffe8e6; 
+            color: #c0392b; 
+            border-color: #c0392b;
+        }
+        .info { 
+            background-color: #e6f7ff; 
+            color: #0c5460; 
+            border-color: #0c5460;
+        }
+
+        /* Forms, Inputs, and Buttons */
+        .card, form {
+            background-color: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            margin-bottom: 25px;
+        }
+        h2 {
+            color: #171b34;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 10px;
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+        form div {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #555;
+        }
+        input[type="text"], input[type="password"], input[type="date"], select, textarea {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            width: 100%;
+            box-sizing: border-box;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+            outline: none;
+        }
+        button[type="submit"], .btn {
+            background-color: #007bff;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.3s, transform 0.1s;
+            text-decoration: none; /* dla class .btn */
+            display: inline-block;
+            text-align: center;
+        }
+        button[type="submit"]:hover, .btn:hover {
+            background-color: #0056b3;
+            transform: translateY(-1px);
+        }
+        .btn-danger {
+            background-color: #dc3545;
+        }
+        .btn-danger:hover {
+            background-color: #c82333;
+        }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        th, td {
+            border: 1px solid #e0e0e0;
+            padding: 15px;
+            text-align: left;
+        }
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: #555;
+            text-transform: uppercase;
+            font-size: 0.9em;
+        }
+        tr:nth-child(even) {
+            background-color: #fdfdfd;
+        }
+        tr:hover {
+            background-color: #f1f7fe;
+        }
+        
+        /* Layout Grid */
+        .admin-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+        
+    </style>
+</head>
+<body>
+    <header>
+        <h1>E-Dziennik Szkolny</h1>
+        <nav>
+            {% if current_user.is_authenticated %}
+                <a href="{{ url_for('glowna') }}">Dashboard</a>
+                {% if current_user.rola == 'uczen' %}
+                    <a href="{{ url_for('uczen_oceny') }}">Oceny</a>
+                    <a href="{{ url_for('uczen_frekwencja') }}">Frekwencja</a>
+                {% elif current_user.rola in ['nauczyciel', 'admin'] %}
+                    <a href="{{ url_for('nauczyciel_wybierz_klase_przedmiot') }}">Oceny</a>
+                    <a href="{{ url_for('nauczyciel_dodaj_frekwencje') }}">Frekwencja</a>
+                    <a href="{{ url_for('nauczyciel_dodaj_zadanie') }}">Zadania</a>
+                    <a href="{{ url_for('ogloszenia_zarzadzaj_lista') }}">Ogłoszenia</a>
+                {% endif %}
+                {% if current_user.rola == 'admin' %}
+                    <a href="{{ url_for('admin_lista_uzytkownikow') }}" style="background-color: #ffc107; color: #171b34;">Admin Panel</a>
+                {% endif %}
+                <a href="{{ url_for('terminarz') }}">Terminarz</a>
+                <a href="{{ url_for('wylogowanie') }}">Wyloguj ({{ current_user.login }})</a>
+            {% else %}
+                <a href="{{ url_for('logowanie') }}">Zaloguj</a>
+            {% endif %}
+        </nav>
+    </header>
+    
+    
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flashes">
+        {% for category, message in messages %}
+          <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <main>
+        {% block content %}
+        
+        {% endblock %}
+        
+    </main>
+
+    <footer>
+        <p>© 2025 E-Dziennik. Aktualna data: {{ date.today().strftime('%Y-%m-%d') }} | {{ now().strftime('%H:%M:%S') }}</p>
+    </footer>
+</body>
+</html>

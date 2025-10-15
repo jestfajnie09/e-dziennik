@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="mb-4">Dodawanie Zadania Domowego</h1>
+
+    <div class="card shadow">
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('nauczyciel_dodaj_zadanie') }}">
+                
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <label for="klasa_id" class="form-label">Wybierz Klasę</label>
+                        <select class="form-select" id="klasa_id" name="klasa_id" required>
+                            <option value="">-- Wybierz klasę --</option>
+                            {% for klasa in klasy %}
+                                <option value="{{ klasa.id }}">{{ klasa.nazwa }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="przedmiot" class="form-label">Przedmiot</label>
+                        <select class="form-select" id="przedmiot" name="przedmiot" required>
+                            <option value="">-- Wybierz przedmiot --</option>
+                            {% for p in przedmioty %}
+                                <option value="{{ p.nazwa }}">{{ p.nazwa }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="data_oddania" class="form-label">Data Oddania</label>
+                        <input type="date" class="form-control" id="data_oddania" name="data_oddania" value="{{ date.today().strftime('%Y-%m-%d') }}" required>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="tresc" class="form-label">Treść Zadania</label>
+                    <textarea class="form-control" id="tresc" name="tresc" rows="6" required></textarea>
+                </div>
+                
+                <div class="d-grid gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary">Dodaj Zadanie</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

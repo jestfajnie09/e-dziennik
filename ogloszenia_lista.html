@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="mb-4">Ogłoszenia Szkolne</h1>
+
+    {% if ogloszenia %}
+        <div class="row">
+        {% for ogloszenie in ogloszenia %}
+            <div class="col-md-12 mb-3">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">{{ ogloszenie.tytul }}</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">{{ ogloszenie.tresc }}</p>
+                    </div>
+                    <div class="card-footer text-muted d-flex justify-content-between">
+                        <small>Data: {{ ogloszenie.data.strftime('%d-%m-%Y %H:%M') }}</small>
+                        <small>Autor: Nauczyciel ID: {{ ogloszenie.autor_id }}</small>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info" role="alert">
+            Brak aktualnych ogłoszeń.
+        </div>
+    {% endif %}
+    
+    {% if current_user.rola in ['nauczyciel', 'admin'] %}
+    <div class="mt-4">
+        <a href="{{ url_for('ogloszenia_zarzadzaj_lista') }}" class="btn btn-success">Zarządzaj Ogłoszeniami</a>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

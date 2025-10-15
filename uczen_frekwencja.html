@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="mb-4">Twoja Frekwencja</h1>
+
+    {% if frekwencja_ucznia %}
+        <table class="table table-bordered table-hover shadow-sm">
+            <thead class="table-primary text-white">
+                <tr>
+                    <th scope="col">Data</th>
+                    <th scope="col">Przedmiot</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Nauczyciel</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for wpis in frekwencja_ucznia %}
+                    <tr>
+                        <td>{{ wpis.data.strftime('%d-%m-%Y') }}</td>
+                        <td>{{ wpis.przedmiot }}</td>
+                        
+                        {% if wpis.status == 'Nieobecny nieusprawiedliwiony' %}
+                            <td class="text-danger fw-bold">{{ wpis.status }}</td>
+                        {% elif wpis.status == 'Nieobecny usprawiedliwiony' %}
+                            <td class="text-warning fw-bold">{{ wpis.status }}</td>
+                        {% else %}
+                            <td class="text-success">{{ wpis.status }}</td>
+                        {% endif %}
+                        
+                        <td>{{ wpis.uczen_frekwencja.get_full_name() }}</td> 
+                        <td>{{ wpis.nauczyciel_id }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div class="alert alert-info" role="alert">
+            Brak wpisów frekwencji do wyświetlenia.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

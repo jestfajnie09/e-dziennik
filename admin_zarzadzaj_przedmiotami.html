@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}Zarządzanie Przedmiotami{% endblock %}
+
+{% block content %}
+    <h2>Zarządzanie Przedmiotami i Przypisaniami</h2>
+    
+    <div class="admin-grid">
+        <form method="POST" class="card">
+            <h3>Dodaj Nowy Przedmiot</h3>
+            <input type="hidden" name="action" value="dodaj_przedmiot">
+            <div>
+                <label for="nazwa_przedmiotu">Nazwa Przedmiotu:</label>
+                <input type="text" id="nazwa_przedmiotu" name="nazwa_przedmiotu" required>
+            </div>
+            <button type="submit">Dodaj Przedmiot</button>
+        </form>
+        
+        <form method="POST" class="card">
+            <h3>Usuń Przedmiot</h3>
+            <input type="hidden" name="action" value="usun_przedmiot">
+            <div>
+                <label for="usun_przedmiot_id">Wybierz przedmiot do usunięcia:</label>
+                <select id="usun_przedmiot_id" name="przedmiot_id" required>
+                    {% for przedmiot in przedmioty %}
+                        <option value="{{ przedmiot.id }}">{{ przedmiot.nazwa }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn-danger">Usuń Przedmiot</button>
+        </form>
+    </div>
+
+    <div class="card" style="margin-top: 20px;">
+        <h3>Lista i konfiguracja przedmiotów</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Przedmiot</th>
+                    <th>Nauczyciel</th>
+                    <th>Klasy</th>
+                    <th>Akcje</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for przedmiot in przedmioty %}
+                <tr>
+                    <td>{{ przedmiot.nazwa }}</td>
+                    <td>
+                        <form method="POST" style="margin: 0;">
+                            <input type="hidden" name="action" value="przypisz_nauczyciela">
+                            <input type="hidden" name="przedmiot_id" value="{{ przedmiot.id }}">
+                            <select name="nauczyciel_id" onchange="this.form.submit()">
+                                <option value="None">--- Brak ---</option>
+                                {% for nauczyciel in nauczyciele %}
+                                    <option value="{{ nauczyciel.id }}" {% if przedmiot.nauczyciel_id == nauczyciel.id %}selected{% endif %}>
+                                        {{ nauczyciel.get_full_name() }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </form>
+                    </td>
+                    <td>
+                        {% for klasa in przedmiot.klasy_przedmiotu %}
+                            <span style="background: #f0f0f0; padding: 3px 6px; border-radius: 4px; margin-right: 5px;">{{ klasa.nazwa }}</span>
+                        {% endfor %}
+                    </td>
+                    <td>
+                        <button onclick="document.getElementById('modal-{{ przedmiot.id }}').style.display='block'" class="btn">Zarządzaj Klasami</button>
+                    </td>
+                </tr>
+                <div id="modal-{{ przedmiot.id }}" class="modal" style="display:none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.4);">
+                    <div class="card" style="margin: 10% auto; width: 80%; max-width: 500px;">
+                        <span onclick="document.getElementById('modal-{{ przedmiot.id }}').style.display='none'" style="float: right; font-size: 28px; font-weight: bold; cursor: pointer;">&times;</span>
+                        <h3>Przypisz klasy do {{ przedmiot.nazwa }}</h3>
+                        <form method="POST">
+                            <input type="hidden" name="action" value="zarzadzaj_klasami">
+                            <input type="hidden" name="przedmiot_id" value="{{ przedmiot.id }}">
+                            <div style="height: 150px; overflow-y: auto; border: 1px solid #ccc; padding: 10px; border-radius: 4px;">
+                                {% set przypisane_klasy_ids = [k.id for k in przedmiot.klasy_przedmiotu] %}
+                                {% for klasa in klasy %}
+                                    <label style="display: flex; align-items: center; margin-bottom: 5px;">
+                                        <input type="checkbox" name="klasy_ids" value="{{ klasa.id }}" {% if klasa.id in przypisane_klasy_ids %}checked{% endif %} style="width: auto; margin-right: 10px;">
+                                        {{ klasa.nazwa }}
+                                    </label>
+                                {% endfor %}
+                            </div>
+                            <button type="submit" style="margin-top: 15px;">Zapisz Klasy</button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+{% endblock %}

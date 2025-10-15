@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="mb-4">Dodawanie Oceny</h1>
+
+    <div class="card shadow">
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('nauczyciel_dodaj_ocene') }}">
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="klasa_id" class="form-label">Wybierz Klasę</label>
+                        <select class="form-select" id="klasa_id" name="klasa_id" required>
+                            <option value="">-- Wybierz klasę --</option>
+                            {% for klasa in klasy %}
+                                <option value="{{ klasa.id }}">{{ klasa.nazwa }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="uczen_id" class="form-label">Wybierz Ucznia</label>
+                        <select class="form-select" id="uczen_id" name="uczen_id" required>
+                            <option value="">-- Wybierz ucznia (najpierw wybierz klasę) --</option>
+                            </select>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <label for="przedmiot_id" class="form-label">Przedmiot</label>
+                        <select class="form-select" id="przedmiot_id" name="przedmiot_id" required>
+                            <option value="">-- Wybierz przedmiot --</option>
+                            {% for p in current_user.przedmioty_nauczane.all() %}
+                                <option value="{{ p.id }}">{{ p.nazwa }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="wartosc" class="form-label">Wartość Oceny</label>
+                        <select class="form-select" id="wartosc" name="wartosc" required>
+                            <option value="">-- Wybierz --</option>
+                            {% for w in ['6', '5+', '5', '4+', '4', '3+', '3', '2+', '2', '1+', '1', 'np', 'bz'] %}
+                                <option value="{{ w }}">{{ w }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="kategoria" class="form-label">Kategoria</label>
+                        <input type="text" class="form-control" id="kategoria" name="kategoria" placeholder="Np. Kartkówka, Odpowiedź, Aktywność">
+                    </div>
+                </div>
+                
+                <div class="d-grid gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary">Wystaw Ocenę</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% block scripts %}
+<script>
+    document.getElementById('klasa_id').addEventListener('change', function() {
+        var klasaId = this.value;
+        var uczenSelect = document.getElementById('uczen_id');
+        uczenSelect.innerHTML = '<option value="">Ładowanie uczniów...</option>';
+
+        if (klasaId) {
+            fetch(`/api/klasa/${klasaId}/uczniowie`)
+                .then(response => response.json())
+                .then(uczniowie => {
+                    uczenSelect.innerHTML = '<option value="">-- Wybierz ucznia --</option>';
+                    if (uczniowie.length > 0) {
+                        uczniowie.forEach(uczen => {
+                            var option = document.createElement('option');
+                            option.value = uczen.id;
+                            option.textContent = uczen.nazwisko + ' ' + uczen.imie;
+                            uczenSelect.appendChild(option);
+                        });
+                    } else {
+                        uczenSelect.innerHTML = '<option value="">Brak uczniów w tej klasie</option>';
+                    }
+                })
+                .catch(error => {
+                    console.error('Błąd ładowania uczniów:', error);
+                    uczenSelect.innerHTML = '<option value="">Błąd ładowania</option>';
+                });
+        } else {
+             uczenSelect.innerHTML = '<option value="">-- Wybierz ucznia (najpierw wybierz klasę) --</option>';
+        }
+    });
+</script>
+{% endblock %}

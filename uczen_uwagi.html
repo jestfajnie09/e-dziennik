@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="mb-4">Twoje Uwagi</h1>
+
+    {% if uwagi_ucznia %}
+        {% for uwaga in uwagi_ucznia %}
+            <div class="card mb-3 shadow-sm 
+                {% if uwaga.typ == 'Pozytywna' %} border-success 
+                {% elif uwaga.typ == 'Negatywna' %} border-danger 
+                {% else %} border-secondary 
+                {% endif %}"
+            >
+                <div class="card-header 
+                    {% if uwaga.typ == 'Pozytywna' %} bg-success text-white 
+                    {% elif uwaga.typ == 'Negatywna' %} bg-danger text-white 
+                    {% else %} bg-light 
+                    {% endif %}
+                    d-flex justify-content-between align-items-center">
+                    
+                    <span class="fw-bold">{{ uwaga.typ }}</span>
+                    <small>
+                        Data: {{ uwaga.data.strftime('%d-%m-%Y %H:%M') }} | 
+                        Wystawił: Nauczyciel ID: {{ uwaga.nauczyciel_id }} 
+                        </small>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">{{ uwaga.tresc }}</p>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="alert alert-info" role="alert">
+            Brak uwag do wyświetlenia.
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

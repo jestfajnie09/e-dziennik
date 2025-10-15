@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="mb-4">Wybór Przedmiotu i Klasy do Wystawiania Ocen</h1>
+    <p class="lead">Wybierz przedmiot, dla którego chcesz wystawić oceny. Prowadzone przez Ciebie klasy są widoczne w menu rozwijanym.</p>
+
+    {% if przedmioty %}
+        <div class="row">
+            {% for przedmiot in przedmioty %}
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="mb-0">{{ przedmiot.nazwa }}</h5>
+                        </div>
+                        <div class="card-body">
+                            <h6 class="card-subtitle mb-2 text-muted">Klasy:</h6>
+                            {% if przedmiot.klasy_przedmiotu %}
+                                <ul class="list-group list-group-flush">
+                                    {% for klasa in przedmiot.klasy_przedmiotu %}
+                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                            Klasa {{ klasa.nazwa }}
+                                            <a href="{{ url_for('nauczyciel_dodaj_ocene', klasa_id=klasa.id, przedmiot_id=przedmiot.id) }}" class="btn btn-sm btn-primary">Wystaw Oceny</a>
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                            {% else %}
+                                <p class="text-warning">Brak przypisanych klas do tego przedmiotu.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-danger" role="alert">
+            Nie masz przypisanych żadnych przedmiotów do nauczania. Skontaktuj się z administratorem.
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

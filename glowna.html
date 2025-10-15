@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Główna - {{ user.rola.capitalize() }}{% endblock %}
+
+{% block content %}
+    <h2>Panel Główny</h2>
+    <p>Witaj na stronie głównej, {{ user.imie }} {{ user.nazwisko }} ({{ user.rola.capitalize() }}).</p>
+    
+    {% if user.rola == 'admin' %}
+        <p>Przejdź do <a href="{{ url_for('admin_lista_uzytkownikow') }}">Panelu Administracyjnego</a>.</p>
+    {% elif user.rola == 'nauczyciel' %}
+        <p>Przejdź do <a href="{{ url_for('nauczyciel_wybierz_klase_przedmiot') }}">Panelu Nauczyciela</a>.</p>
+    {% endif %}
+    
+{% endblock %}
